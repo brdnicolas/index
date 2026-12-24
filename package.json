@@ -47,7 +47,8 @@
     "react-responsive-masonry": "^2.3.0",
     "sass": "^1.77.8",
     "tailwind-merge": "^3.0.2",
-    "tailwindcss-animate": "^1.0.7"
+    "tailwindcss-animate": "^1.0.7",
+    "three": "^0.181.2"
   },
   "devDependencies": {
     "@contentful/rich-text-types": "^17.0.0",
@@ -56,6 +57,7 @@
     "@types/node": "26.0.0",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "^0.181.0",
     "eslint": "^9.3.0",
     "eslint-config-next": "15.5.29",
     "postcss": "^8",

@@ -10,6 +10,7 @@ import { Split } from '../components/Split'
 import { unlock } from '../lib/achievements'
 import { COMPANY, formatSeniority } from '../lib/seniority'
 import { ParticlePortrait } from './about/ParticlePortrait'
+import { BrainHotspot } from './about/BrainHotspot'
 import styles from './About.module.scss'
 
 const YEARS_OF_XP = new Date().getFullYear() - 2021
@@ -171,6 +172,7 @@ export const About = () => {
       <div className={styles.me}>
         <div className={styles.portraitWrap}>
           <ParticlePortrait />
+          <BrainHotspot />
         </div>
 
         <div className={styles.meText}>

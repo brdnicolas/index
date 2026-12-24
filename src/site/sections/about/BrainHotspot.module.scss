@@ -1,0 +1,102 @@
+@use '../../styles/tokens' as *;
+
+// pinned on the forehead of the particle portrait (cover-cropped photo: see FOCUS in ParticlePortrait)
+.hotspot {
+  position: absolute;
+  z-index: 2;
+  left: 52%;
+  top: 34%;
+  display: flex;
+  align-items: center;
+  // the dot sits exactly on the point, the label hangs to its left
+  transform: translate(calc(-100% + 4.5px), -50%);
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.dot {
+  position: relative;
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--fg);
+  box-shadow: 0 0 0 3px rgba(5, 5, 5, 0.6);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -7px;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    animation: ping 2.4s $ease-out infinite;
+  }
+}
+
+@keyframes ping {
+  from {
+    transform: scale(0.4);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+.line {
+  width: 28px;
+  height: 1px;
+  margin: 0 8px;
+  background: var(--fg);
+  opacity: 0.6;
+  transition:
+    width 0.5s $ease-out,
+    opacity 0.3s;
+
+  .hotspot:hover &,
+  .hotspot:focus-visible & {
+    width: 52px;
+    opacity: 1;
+  }
+}
+
+.label {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  padding: 7px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: rgba(5, 5, 5, 0.72);
+  backdrop-filter: blur(6px);
+  white-space: nowrap;
+  transition:
+    background 0.3s,
+    color 0.3s;
+
+  .hotspot:hover &,
+  .hotspot:focus-visible & {
+    background: var(--fg);
+    color: var(--bg);
+  }
+}
+
+.eyebrow {
+  @include mono;
+  font-size: 10px;
+  opacity: 0.6;
+}
+
+.text {
+  @include serif;
+  font-size: 20px;
+  line-height: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot::after {
+    animation: none;
+  }
+}

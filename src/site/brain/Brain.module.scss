@@ -1,0 +1,912 @@
+@use '../styles/tokens' as *;
+
+.page {
+  // the current world's colour (white on the brain); set inline per region
+  --accent: var(--fg);
+  position: relative;
+  height: 100svh;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 45%, #0d0d0c 0%, var(--bg) 62%);
+  isolation: isolate;
+
+  &[data-world='true'] {
+    background: radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--accent) 9%, #0d0d0c) 0%, var(--bg) 62%);
+  }
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+
+  .page[data-mode='hub'] & {
+    cursor: grab;
+
+    &:active {
+      cursor: grabbing;
+    }
+  }
+}
+
+// ---------- labels following the regions (hub)
+
+.labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px 6px 0;
+  background: none;
+  border: 0;
+  color: var(--fg);
+  cursor: pointer;
+  pointer-events: auto;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.5s $ease-out,
+    visibility 0.5s;
+  will-change: transform;
+
+  &[data-visible='true'] {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .page:not([data-mode='hub']) & {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+.labelDot {
+  position: relative;
+  width: 9px;
+  height: 9px;
+  margin-left: -4.5px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -7px;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    animation: ping 2.4s $ease-out infinite;
+  }
+}
+
+@keyframes ping {
+  from {
+    transform: scale(0.4);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+.labelText {
+  @include mono;
+  font-size: 12px;
+  padding: 5px 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: rgba(5, 5, 5, 0.72);
+  backdrop-filter: blur(6px);
+  white-space: nowrap;
+  transition:
+    background 0.3s,
+    color 0.3s;
+
+  .label:hover &,
+  .label:focus-visible & {
+    background: var(--accent);
+    color: var(--bg);
+  }
+}
+
+.labelIndex {
+  opacity: 0.55;
+}
+
+// ---------- the world's cards, placed in 3D by the world view
+
+.items {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.item {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  opacity: 0;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+  pointer-events: none;
+
+  &[data-visible='true'] {
+    pointer-events: auto;
+  }
+
+  .page:not([data-mode='world']) & {
+    pointer-events: none;
+  }
+}
+
+.itemEyebrow {
+  @include mono;
+  font-size: 11px;
+  color: var(--accent);
+}
+
+.intro {
+  width: min(560px, 80vw);
+  // a soft dark halo, so the text reads over the tunnel
+  padding: 64px 56px;
+  background: radial-gradient(closest-side, rgba(5, 5, 5, 0.95) 55%, rgba(5, 5, 5, 0));
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.introTitle {
+  @include serif;
+  font-size: clamp(64px, 9vw, 120px);
+  line-height: 0.9;
+}
+
+.introText {
+  max-width: 40ch;
+  color: #c9c8c4;
+  line-height: 1.55;
+}
+
+.scrollCue {
+  @include mono;
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--muted);
+  animation: bob 2s ease-in-out infinite;
+}
+
+@keyframes bob {
+  50% {
+    transform: translateY(4px);
+  }
+}
+
+.card {
+  width: min(340px, 72vw);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 20px 20px;
+  color: var(--fg);
+  text-decoration: none;
+  background: rgba(8, 8, 8, 0.78);
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  backdrop-filter: blur(8px);
+  transition:
+    border-color 0.3s,
+    background 0.3s;
+
+  @include hover {
+    &:hover {
+      background: var(--accent);
+      color: var(--bg);
+      border-color: var(--accent);
+    }
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--fg);
+    outline-offset: 4px;
+  }
+}
+
+.cardMeta {
+  @include mono;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 10px;
+  opacity: 0.6;
+}
+
+.cardTitle {
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.cardTags {
+  @include mono;
+  font-size: 10px;
+  opacity: 0.5;
+  text-transform: lowercase;
+}
+
+.photo {
+  --develop: 0;
+  width: min(230px, 46vw);
+  margin: 0;
+
+  &[data-orientation='landscape'] {
+    width: min(340px, 66vw);
+  }
+}
+
+.photoFrame {
+  position: relative;
+  display: block;
+  aspect-ratio: var(--ratio);
+  overflow: hidden;
+  container-type: size;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  background: #050505;
+
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    // the darkroom: the picture rises from black and grey, then takes its colours
+    opacity: var(--develop);
+    filter: grayscale(calc(1 - var(--develop))) brightness(calc(0.4 + var(--develop) * 0.6));
+  }
+}
+
+.photoAscii {
+  @include mono;
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: calc(100cqw / var(--cols) / 0.6);
+  line-height: calc(100cqh / var(--rows));
+  letter-spacing: 0;
+  white-space: pre;
+  color: var(--fg);
+  opacity: calc(1 - var(--develop) * 1.4);
+}
+
+.photoCaption {
+  @include mono;
+  margin-top: 8px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.channel {
+  width: min(380px, 80vw);
+}
+
+.channelHead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  img {
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    border: 1px solid var(--accent);
+    object-fit: cover;
+  }
+
+  > span {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+}
+
+.channelName {
+  @include serif;
+  font-size: 34px;
+  line-height: 1;
+}
+
+.channelBio {
+  font-size: 14px;
+  line-height: 1.5;
+  opacity: 0.8;
+}
+
+// ---------- the reflex test (streaming)
+
+.game {
+  width: min(460px, 86vw);
+}
+
+.reflex {
+  width: 100%;
+  min-height: 250px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 28px 24px;
+  text-align: center;
+  color: var(--fg);
+  background: rgba(8, 8, 8, 0.96);
+  border: 1px solid var(--accent);
+  border-radius: 20px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  touch-action: manipulation;
+  user-select: none;
+
+  &[data-step='waiting'] {
+    border-style: dashed;
+    border-color: var(--line-strong);
+  }
+
+  &[data-step='go'] {
+    color: var(--bg);
+    background: var(--accent);
+
+    .itemEyebrow {
+      color: var(--bg);
+    }
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: 4px;
+  }
+}
+
+.reflexBig {
+  @include serif;
+  font-size: clamp(40px, 7vw, 56px);
+  line-height: 1;
+}
+
+.reflexText {
+  @include mono;
+  max-width: 30ch;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.reflexScores {
+  @include mono;
+  display: flex;
+  gap: 18px;
+  font-size: 11px;
+  color: var(--accent);
+}
+
+.note {
+  @include mono;
+  width: min(420px, 80vw);
+  padding: 18px 20px;
+  font-size: 12px;
+  line-height: 2;
+  color: var(--muted);
+  border: 1px dashed var(--line-strong);
+  border-radius: 12px;
+  background: rgba(5, 5, 5, 0.6);
+
+  p:last-child {
+    color: var(--fg);
+  }
+}
+
+.cta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 18px 34px;
+  color: var(--bg);
+  background: var(--accent);
+  border-radius: 999px;
+  font-size: 20px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.handle {
+  @include mono;
+  font-size: 11px;
+  font-weight: 400;
+  opacity: 0.6;
+}
+
+.synapses {
+  width: min(720px, 88vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+
+  ul {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    width: 100%;
+
+    @media (max-width: #{$bp-tablet - 1px}) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  ul button {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 16px 18px;
+    text-align: left;
+    color: var(--fg);
+    background: rgba(8, 8, 8, 0.78);
+    border: 1px solid var(--line-strong);
+    border-radius: 16px;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    transition:
+      background 0.3s,
+      color 0.3s;
+
+    @include hover {
+      &:hover {
+        background: var(--accent);
+        color: var(--bg);
+      }
+    }
+  }
+}
+
+.synapseIndex {
+  @include mono;
+  font-size: 10px;
+  opacity: 0.55;
+}
+
+.synapseTitle {
+  @include serif;
+  font-size: 34px;
+  line-height: 1;
+}
+
+.synapseArea {
+  @include mono;
+  font-size: 10px;
+  opacity: 0.55;
+}
+
+.back {
+  @include mono;
+  padding: 10px 16px;
+  font-size: 11px;
+  color: var(--muted);
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color 0.3s;
+
+  @include hover {
+    &:hover {
+      color: var(--fg);
+    }
+  }
+}
+
+// ---------- boot screen
+
+.boot {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  padding: 96px 16px 64px;
+  text-align: center;
+  transition:
+    opacity 1s $ease-out,
+    visibility 1s;
+
+  .page:not([data-mode='boot']) & {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+.eyebrow {
+  @include eyebrow;
+}
+
+.title {
+  font-size: clamp(52px, 10vw, 148px);
+  font-weight: 600;
+  line-height: 0.92;
+  letter-spacing: -0.055em;
+
+  em {
+    @include serif;
+    font-size: 1.12em;
+    letter-spacing: -0.02em;
+  }
+}
+
+.terminal {
+  @include mono;
+  list-style: none;
+  min-height: calc(5 * 1.9em);
+  font-size: 12px;
+  line-height: 1.9;
+  color: var(--muted);
+  text-align: left;
+
+  li:last-child:not(.caret) {
+    color: var(--fg);
+  }
+}
+
+.caret,
+.cursorBlock {
+  display: inline-block;
+  width: 0.6em;
+  height: 1.1em;
+  background: var(--fg);
+  vertical-align: text-bottom;
+  animation: blink 0.9s steps(1) infinite;
+}
+
+.cursorBlock {
+  margin-left: 4px;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.enterRow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  transition:
+    opacity 0.6s $ease-out,
+    transform 0.6s $ease-out;
+
+  &[data-ready='false'] {
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+  }
+}
+
+.enter {
+  @include mono;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 28px;
+  font-size: 13px;
+  color: var(--bg);
+  background: var(--fg);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: gap 0.3s $ease-out;
+
+  @include hover {
+    &:hover {
+      gap: 18px;
+    }
+  }
+}
+
+.soundChoice {
+  @include mono;
+  font-size: 11px;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  cursor: pointer;
+
+  &[aria-pressed='true'] {
+    color: var(--fg);
+  }
+}
+
+.soundHint {
+  color: var(--muted);
+}
+
+.error {
+  max-width: 36ch;
+  color: var(--muted);
+}
+
+// ---------- HUD
+
+.terminalLine {
+  @include mono;
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--header-h) + 12px);
+  left: 16px;
+  right: 16px;
+  font-size: 11px;
+  color: var(--muted);
+  pointer-events: none;
+
+  @include tablet {
+    left: 32px;
+  }
+
+  .page[data-mode='boot'] & {
+    opacity: 0;
+  }
+}
+
+.regions {
+  position: absolute;
+  z-index: 3;
+  left: 16px;
+  bottom: 16px;
+  transition: opacity 0.5s $ease-out;
+
+  @include tablet {
+    left: 32px;
+    bottom: 28px;
+  }
+
+  // inside a world, the minimap takes this corner
+  .page[data-world='true'] & {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  ul {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-width: calc(100vw - 32px);
+  }
+
+  button {
+    @include mono;
+    padding: 7px 11px;
+    font-size: 11px;
+    color: var(--muted);
+    background: rgba(5, 5, 5, 0.6);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    cursor: pointer;
+    transition:
+      color 0.3s,
+      border-color 0.3s;
+
+    span {
+      opacity: 0.5;
+    }
+
+    &:focus-visible {
+      color: var(--fg);
+      border-color: var(--line-strong);
+    }
+
+    @include hover {
+      &:hover {
+        color: var(--accent);
+        border-color: var(--accent);
+      }
+    }
+  }
+}
+
+.hudLabel {
+  @include mono;
+  margin-bottom: 10px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+// the brain is drawn here by WebGL (scissor), this is only the frame and the click area
+.minimap {
+  position: absolute;
+  z-index: 3;
+  left: 16px;
+  bottom: 16px;
+  width: 150px;
+  height: 112px;
+  padding: 0;
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.6s $ease-out,
+    border-color 0.3s;
+
+  @include tablet {
+    left: 32px;
+    bottom: 28px;
+    width: 190px;
+    height: 140px;
+  }
+
+  .page[data-world='true'][data-mode='world'] & {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  @include hover {
+    &:hover {
+      border-color: var(--line-strong);
+    }
+  }
+}
+
+.minimapLabel {
+  @include mono;
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 8px);
+  font-size: 10px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.progress {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: 28px;
+  width: min(220px, 40vw);
+  height: 1px;
+  background: var(--line);
+  transform: translateX(-50%);
+  opacity: 0;
+  transition: opacity 0.6s $ease-out;
+
+  .page[data-mode='world'] & {
+    opacity: 1;
+  }
+
+  span {
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  @media (max-width: #{$bp-tablet - 1px}) {
+    bottom: 150px;
+  }
+}
+
+.sound {
+  @include mono;
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--header-h) + 6px);
+  right: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  font-size: 11px;
+  color: var(--muted);
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    color 0.3s,
+    opacity 0.6s;
+
+  @include tablet {
+    right: 32px;
+  }
+
+  .page[data-mode='boot'] & {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  @include hover {
+    &:hover {
+      color: var(--fg);
+    }
+  }
+}
+
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 10px;
+
+  i {
+    width: 2px;
+    height: 3px;
+    background: currentColor;
+  }
+
+  &[data-on='true'] i {
+    animation: bars 1s ease-in-out infinite;
+
+    &:nth-child(2) {
+      animation-delay: -0.3s;
+    }
+    &:nth-child(3) {
+      animation-delay: -0.6s;
+    }
+    &:nth-child(4) {
+      animation-delay: -0.15s;
+    }
+  }
+}
+
+@keyframes bars {
+  50% {
+    height: 10px;
+  }
+}
+
+.hint {
+  @include mono;
+  position: absolute;
+  z-index: 3;
+  right: 32px;
+  bottom: 28px;
+  font-size: 11px;
+  color: var(--muted);
+  transition: opacity 0.8s $ease-out 1.5s;
+
+  .page[data-mode='boot'] & {
+    opacity: 0;
+    transition-delay: 0s;
+  }
+
+  @media (max-width: #{$bp-desktop - 1px}) {
+    display: none;
+  }
+}

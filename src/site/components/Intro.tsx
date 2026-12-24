@@ -8,8 +8,8 @@ import styles from './Intro.module.scss'
 
 const SESSION_KEY = 'brd:intro-seen'
 
-// pages people open to get something done (the CDA toolbox): no loading curtain
-const SKIP_PREFIXES = ['/cda']
+// pages with their own entrance (the CDA toolbox, /brain): no loading curtain
+const SKIP_PREFIXES = ['/cda', '/brain']
 
 const LINES = [
   'Warming up the GPU',

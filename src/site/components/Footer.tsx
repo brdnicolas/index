@@ -23,6 +23,9 @@ export const Footer = () => {
   // the CDA toolbox is for students: no "built with AI" joke there
   const isCda = pathname === '/cda' || pathname?.startsWith('/cda/')
 
+  // /brain is a full-screen experience, nothing below it
+  if (pathname === '/brain' || pathname?.startsWith('/brain/')) return null
+
   return (
     <div className={styles.reveal}>
       <footer className={styles.footer}>
