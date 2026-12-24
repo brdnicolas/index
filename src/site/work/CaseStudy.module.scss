@@ -243,6 +243,7 @@
 
 .phones {
   display: flex;
+  align-items: flex-start; // stretching would crop the sides of the screens that aren't offset
   gap: 16px;
   overflow-x: auto;
   scrollbar-width: none;

@@ -1,4 +1,4 @@
-import { EXPERIENCES } from '@/data/projects'
+import { EXPERIENCES, type Experience } from '@/data/projects'
 
 export const LINKS = {
   email: 'brdnicolas.pro@gmail.com',
@@ -96,11 +96,13 @@ export const HERO_WORDS = ['Software', 'React', 'Front-End', 'Mobile', 'Goat-tie
 
 // Displayed dates for the new site (the hand-made version keeps its own data untouched)
 const DATE_OVERRIDES: Record<string, string> = {
-  ornikar: '2024 — 2026'
+  ornikar: '2024 — 2026',
+  envly: '2026 — Now'
 }
 
 // Ambient color radiating from each project on hover (rgb)
 const AMBIENT: Record<string, [number, number, number]> = {
+  envly: [176, 180, 196], // silver
   free: [227, 6, 19], // red
   'iliad-group': [255, 79, 154], // pink
   pepiswap: [255, 106, 0], // orange
@@ -110,7 +112,56 @@ const AMBIENT: Record<string, [number, number, number]> = {
   'mentor-goal': [36, 59, 85] // dark navy
 }
 
-export const PROJECTS = EXPERIENCES.map((experience) => ({
+// My own product: only on this site, the hand-made version keeps its own list
+const ENVLY: Experience = {
+  company: 'Envly',
+  slug: 'envly',
+  date: '2026.03.05 - Now',
+  job: 'Creator & FullStack Engineer',
+  preview: '/projects/envly/thumbnail.jpg',
+  thumbnail: '/projects/envly/thumbnail.jpg',
+  description:
+    'Envly is my own product: shared wishlists that keep the surprise. Save gift ideas from any online shop, share your lists with friends and family, and let them reserve gifts anonymously. You never know who offers what, and nobody gives the same thing twice. It also runs Secret Santa draws. I designed and built all of it: the website, the iOS app and the browser extension, on top of a single API.',
+  techs: [
+    'NextJS',
+    'React Native',
+    'Expo',
+    'Typescript',
+    'Prisma',
+    'Postgres',
+    'Tailwind',
+    'Reanimated',
+    'Chrome extension'
+  ],
+  subProjects: [
+    {
+      title: 'The iOS app',
+      description:
+        'Your lists in your pocket, built with Expo and React Native. Share a product from any app and it lands in your list, follow your friends’ wishes, and draw a Secret Santa without the paper slips.',
+      url: 'https://apps.apple.com/fr/app/id6833811160',
+      images: [1, 2, 3, 4].map((n) => `/projects/envly/mobile/envly${n}.jpg`),
+      device: 'mobile'
+    },
+    {
+      title: 'The website',
+      description:
+        'The website and the API behind every client, in one Next.js app. Paste a link and the photo, title and price fill themselves in; friends can reserve a gift without an account.',
+      url: 'https://www.envly.fr',
+      images: [1, 2, 3].map((n) => `/projects/envly/web/envly${n}.jpg`),
+      device: 'desktop'
+    },
+    {
+      title: 'The browser extension',
+      description:
+        'An “Add to Envly” button on product pages. One click and the wish is saved with its photo, title and price, without leaving the shop.',
+      url: 'https://chromewebstore.google.com/detail/nfchfkcbbiedjgiebgfhlkondnekfdjp',
+      images: [1, 2, 3].map((n) => `/projects/envly/extension/envly${n}.jpg`),
+      device: 'desktop'
+    }
+  ]
+}
+
+export const PROJECTS = [ENVLY, ...EXPERIENCES].map((experience) => ({
   ...experience,
   displayDate: DATE_OVERRIDES[experience.slug] ?? experience.date.slice(0, 4),
   ambient: AMBIENT[experience.slug] ?? [255, 255, 255]
